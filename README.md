@@ -3,6 +3,10 @@
 
 
 
+
+
+
+
 1.deployment.yaml:
 
 apiVersion: apps/v1
@@ -103,4 +107,53 @@ kubectl port-forward svc/registration-app-service 8095:80
 
    </body>
 </html>
+
+
+
+# Use official Nginx image
+FROM nginx:alpine
+
+# Copy registration.html into the default Nginx html folder
+COPY src/ /usr/share/nginx/html/
+
+
+# Expose port 80
+EXPOSE 80
+
+
+FROM eclipse-temurin:17-jdk
+WORKDIR /app
+COPY Main.java .
+RUN javac Main.java
+CMD ["java", "Main"]
+
+FROM python:3.10-slim
+WORKDIR /app
+COPY Main.py .
+CMD ["python", "Main.py"]
+
+
+
+FROM node;20
+WORKDIR /app
+COPY Main.js .
+EXPOSE 3000
+CMD ["java", "Main.js"]
+
+
+docker build -t login-app .
+docker run --rm login-app
+docker run -d -p 8080:80 --name container_name login-app
+docker login
+docker tag login-app yourusername/login-app:latest
+docker push yourusername/login-app:latest
+
+
+
+
+
+
+
+
+
 
